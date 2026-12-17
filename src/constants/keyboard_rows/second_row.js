@@ -1,34 +1,34 @@
 // Row 2: Top letter row — ISIRI 9147 standard
-// Normal: Tab ض ص ث ق ف غ ع ه خ ح ج چ \ (backslash)
-// Shifted: Tab ً ٌ ٍ ﷼ ٪ × ، » ] [ } { |
+// Normal:  Tab ض ص ث ق ف غ ع ه خ ح ج چ \
+// Shifted: Tab ْ ٌ ٍ ً ُ ِ َ ّ ] [ } { |
 
 export const second_row = [
   { fa: 'Tab', en: 'Tab', label: 'Tab', title: 'Tab', type: 'modifier', modifierClass: 'wider' },
-  { fa: 'ض', en: 'q', label: 'ض', title: 'Zad', shifted: 'ً', type: 'letter', modifierClass: '' },
-  { fa: 'ص', en: 'w', label: 'ص', title: 'Sad', shifted: 'ٌ', type: 'letter', modifierClass: '' },
-  { fa: 'ث', en: 'e', label: 'ث', title: 'Se', shifted: 'ٍ', type: 'letter', modifierClass: '' },
-  { fa: 'ق', en: 'r', label: 'ق', title: 'Qaf', shifted: '﷼', type: 'letter', modifierClass: '' },
-  { fa: 'ف', en: 't', label: 'ف', title: 'Fe', shifted: '٪', type: 'letter', modifierClass: '' },
-  { fa: 'غ', en: 'y', label: 'غ', title: 'Gheyn', shifted: '×', type: 'letter', modifierClass: '' },
-  { fa: 'ع', en: 'u', label: 'ع', title: 'Eyn', shifted: '،', type: 'letter', modifierClass: '' },
-  { fa: 'ه', en: 'i', label: 'ه', title: 'He', shifted: '»', type: 'letter', modifierClass: '' },
-  { fa: 'خ', en: 'o', label: 'خ', title: 'Khe', shifted: ']', type: 'letter', modifierClass: '' },
-  { fa: 'ح', en: 'p', label: 'ح', title: 'He (jimi)', shifted: '[', type: 'letter', modifierClass: '' },
-  { fa: 'ج', en: '[', label: 'ج', title: 'Jim', shifted: '}', type: 'letter', modifierClass: '' },
-  { fa: 'چ', en: ']', label: 'چ', title: 'Che', shifted: '{', type: 'letter', modifierClass: '' },
-  { fa: '\\', en: '\\', label: '\\', title: 'Backslash', shifted: '|', type: 'punctuation', modifierClass: '' },
+  { fa: 'ض', en: 'q', label: 'ض', title: 'Zad', type: 'letter', modifierClass: '' },
+  { fa: 'ص', en: 'w', label: 'ص', title: 'Sad', type: 'letter', modifierClass: '' },
+  { fa: 'ث', en: 'e', label: 'ث', title: 'Se', type: 'letter', modifierClass: '' },
+  { fa: 'ق', en: 'r', label: 'ق', title: 'Qaf', type: 'letter', modifierClass: '' },
+  { fa: 'ف', en: 't', label: 'ف', title: 'Fe', type: 'letter', modifierClass: '' },
+  { fa: 'غ', en: 'y', label: 'غ', title: 'Gheyn', type: 'letter', modifierClass: '' },
+  { fa: 'ع', en: 'u', label: 'ع', title: 'Eyn', type: 'letter', modifierClass: '' },
+  { fa: 'ه', en: 'i', label: 'ه', title: 'He', type: 'letter', modifierClass: '' },
+  { fa: 'خ', en: 'o', label: 'خ', title: 'Khe', type: 'letter', modifierClass: '' },
+  { fa: 'ح', en: 'p', label: 'ح', title: 'He (jimi)', type: 'letter', modifierClass: '' },
+  { fa: 'ج', en: '[', label: 'ج', title: 'Jim', type: 'letter', modifierClass: '' },
+  { fa: 'چ', en: ']', label: 'چ', title: 'Che', type: 'letter', modifierClass: '' },
+  { fa: '\\', en: '\\', label: '\\', title: 'Backslash', type: 'punctuation', modifierClass: '' },
 ];
 
 export const shifted_second_row = [
   { fa: 'Tab', en: 'Tab', label: 'Tab', title: 'Tab', type: 'modifier', modifierClass: 'wider' },
-  { fa: 'ً', en: 'q', label: 'ً', title: 'Fathatan', type: 'punctuation', modifierClass: '' },
+  { fa: 'ْ', en: 'q', label: 'ْ', title: 'Sukun', type: 'punctuation', modifierClass: '' },
   { fa: 'ٌ', en: 'w', label: 'ٌ', title: 'Dammatan', type: 'punctuation', modifierClass: '' },
   { fa: 'ٍ', en: 'e', label: 'ٍ', title: 'Kasratan', type: 'punctuation', modifierClass: '' },
-  { fa: '﷼', en: 'r', label: '﷼', title: 'Rial sign', type: 'punctuation', modifierClass: '' },
-  { fa: '٪', en: 't', label: '٪', title: 'Arabic percent', type: 'punctuation', modifierClass: '' },
-  { fa: '×', en: 'y', label: '×', title: 'Multiplication sign', type: 'punctuation', modifierClass: '' },
-  { fa: '،', en: 'u', label: '،', title: 'Arabic comma', type: 'punctuation', modifierClass: '' },
-  { fa: '»', en: 'i', label: '»', title: 'Right guillemet', type: 'punctuation', modifierClass: '' },
+  { fa: 'ً', en: 'r', label: 'ً', title: 'Fathatan', type: 'punctuation', modifierClass: '' },
+  { fa: 'ُ', en: 't', label: 'ُ', title: 'Damma', type: 'punctuation', modifierClass: '' },
+  { fa: 'ِ', en: 'y', label: 'ِ', title: 'Kasra', type: 'punctuation', modifierClass: '' },
+  { fa: 'َ', en: 'u', label: 'َ', title: 'Fatha', type: 'punctuation', modifierClass: '' },
+  { fa: 'ّ', en: 'i', label: 'ّ', title: 'Shadda', type: 'punctuation', modifierClass: '' },
   { fa: ']', en: 'o', label: ']', title: 'Right bracket', type: 'punctuation', modifierClass: '' },
   { fa: '[', en: 'p', label: '[', title: 'Left bracket', type: 'punctuation', modifierClass: '' },
   { fa: '}', en: '[', label: '}', title: 'Right brace', type: 'punctuation', modifierClass: '' },

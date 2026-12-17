@@ -10,6 +10,15 @@ describe('normalizePersian', () => {
     expect(normalizePersian('ك')).toBe('ک'); // U+0643 → U+06A9
   });
 
+  it('converts Arabic-Indic digits to Persian digits', () => {
+    expect(normalizePersian('٠١٢٣٤٥٦٧٨٩')).toBe('۰۱۲۳۴۵۶۷۸۹');
+  });
+
+  it('keeps ASCII digits by default and converts them when normalizeAsciiDigits is true', () => {
+    expect(normalizePersian('123')).toBe('123');
+    expect(normalizePersian('123', { normalizeAsciiDigits: true })).toBe('۱۲۳');
+  });
+
   it('converts mixed text', () => {
     expect(normalizePersian('يك')).toBe('یک');
   });

@@ -6,8 +6,10 @@ function makeState(overrides = {}) {
     textValue: '',
     selectionStart: 0,
     selectionEnd: 0,
+    langMode: 'fa',
     capsLock: false,
     shift: false,
+    mobileLayer: 'letters',
     history: [{ text: '', cursor: 0 }],
     historyIndex: 0,
     lastInputTime: 0,
@@ -48,6 +50,14 @@ describe('keyboardFactory', () => {
       makeState(),
     );
     expect(result.char).toBe('آ');
+  });
+
+  it('maps Shift+KeyC to ژ (Zhe)', () => {
+    const result = keyboardFactory(
+      makeEvent({ code: 'KeyC', shiftKey: true }),
+      makeState(),
+    );
+    expect(result.char).toBe('ژ');
   });
 
   it('returns null for Alt key events', () => {
@@ -99,12 +109,16 @@ describe('keyboardFactory', () => {
     expect(result.stateUpdate.textValue).toBe('سلام');
   });
 
-  it('types Latin character in CapsLock mode', () => {
+  it('handles Ctrl+Y for Windows redo', () => {
+    const state = makeState({
+      history: [{ text: '', cursor: 0 }, { text: 'سلام', cursor: 4 }],
+      historyIndex: 0,
+    });
     const result = keyboardFactory(
-      makeEvent({ code: 'KeyA' }),
-      makeState({ capsLock: true }),
+      makeEvent({ code: 'KeyY', ctrlKey: true }),
+      state,
     );
-    expect(result.char).toBe('A');
+    expect(result.stateUpdate.textValue).toBe('سلام');
   });
 
   it('handles Space', () => {
@@ -115,7 +129,7 @@ describe('keyboardFactory', () => {
     expect(result.stateUpdate.textValue).toBe('سلام ');
   });
 
-  it('handles Shift+Space for ZWNJ', () => {
+  it('handles Shift+Space for ZWNJ in Persian mode', () => {
     const result = keyboardFactory(
       makeEvent({ code: 'Space', shiftKey: true }),
       makeState({ textValue: 'می', selectionStart: 2, selectionEnd: 2 }),
@@ -123,118 +137,78 @@ describe('keyboardFactory', () => {
     expect(result.stateUpdate.textValue).toContain('\u200C');
   });
 
-  it('lets Ctrl+C pass through', () => {
-    const result = keyboardFactory(makeEvent({ code: 'KeyC', ctrlKey: true }), makeState());
-    expect(result).toBeNull();
+  it('inserts regular space on Shift+Space in English mode', () => {
+    const result = keyboardFactory(
+      makeEvent({ code: 'Space', shiftKey: true }),
+      makeState({ langMode: 'en', capsLock: true, textValue: 'hi', selectionStart: 2, selectionEnd: 2 }),
+    );
+    expect(result.stateUpdate.textValue).toBe('hi ');
   });
 
-  it('lets Ctrl+V pass through', () => {
-    const result = keyboardFactory(makeEvent({ code: 'KeyV', ctrlKey: true }), makeState());
-    expect(result).toBeNull();
+  it('does not insert newline on Enter when singleLine option is true', () => {
+    const result = keyboardFactory(
+      makeEvent({ code: 'Enter' }),
+      makeState({ textValue: 'سلام', selectionStart: 4, selectionEnd: 4 }),
+      { singleLine: true },
+    );
+    expect(result.submit).toBe(true);
+    expect(result.stateUpdate).toEqual({});
   });
 
-  // CapsLock mode — non-letter keys
-  it('CapsLock + Digit1 → English 1 (not ۱)', () => {
+  it('lets Ctrl+C, Ctrl+V, Ctrl+X pass through', () => {
+    expect(keyboardFactory(makeEvent({ code: 'KeyC', ctrlKey: true }), makeState())).toBeNull();
+    expect(keyboardFactory(makeEvent({ code: 'KeyV', ctrlKey: true }), makeState())).toBeNull();
+    expect(keyboardFactory(makeEvent({ code: 'KeyX', ctrlKey: true }), makeState())).toBeNull();
+  });
+
+  // English mode (langMode: 'en' or legacy capsLock: true)
+  it('types lowercase Latin character by default in English mode', () => {
+    const result = keyboardFactory(
+      makeEvent({ code: 'KeyA' }),
+      makeState({ langMode: 'en', capsLock: true }),
+    );
+    expect(result.char).toBe('a');
+  });
+
+  it('types uppercase Latin character with Shift in English mode', () => {
+    const result = keyboardFactory(
+      makeEvent({ code: 'KeyA', shiftKey: true }),
+      makeState({ langMode: 'en', capsLock: true }),
+    );
+    expect(result.char).toBe('A');
+  });
+
+  it('English mode + Digit1 → English 1 (not ۱)', () => {
     const result = keyboardFactory(
       makeEvent({ code: 'Digit1' }),
-      makeState({ capsLock: true }),
+      makeState({ langMode: 'en' }),
     );
     expect(result.char).toBe('1');
   });
 
-  it('CapsLock + Shift+Digit1 → !', () => {
+  it('English mode + Shift+Digit1 → !', () => {
     const result = keyboardFactory(
       makeEvent({ code: 'Digit1', shiftKey: true }),
-      makeState({ capsLock: true }),
+      makeState({ langMode: 'en' }),
     );
     expect(result.char).toBe('!');
   });
 
-  it('CapsLock + BracketLeft → [', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'BracketLeft' }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe('[');
+  it('English mode + BracketLeft → [ and Shift → {', () => {
+    expect(keyboardFactory(makeEvent({ code: 'BracketLeft' }), makeState({ langMode: 'en' })).char).toBe('[');
+    expect(keyboardFactory(makeEvent({ code: 'BracketLeft', shiftKey: true }), makeState({ langMode: 'en' })).char).toBe('{');
   });
 
-  it('CapsLock + Shift+BracketLeft → {', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'BracketLeft', shiftKey: true }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe('{');
-  });
-
-  it('CapsLock + Semicolon → ;', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'Semicolon' }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe(';');
-  });
-
-  it('CapsLock + Quote → \'', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'Quote' }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe("'");
-  });
-
-  it('CapsLock + Shift+Quote → "', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'Quote', shiftKey: true }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe('"');
-  });
-
-  it('CapsLock + Comma → ,', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'Comma' }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe(',');
-  });
-
-  it('CapsLock + Shift+Comma → <', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'Comma', shiftKey: true }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe('<');
-  });
-
-  it('CapsLock + Shift+Period → >', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'Period', shiftKey: true }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe('>');
-  });
-
-  it('CapsLock + Shift+Slash → ?', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'Slash', shiftKey: true }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe('?');
-  });
-
-  it('CapsLock + Backquote → `', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'Backquote' }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe('`');
-  });
-
-  it('CapsLock + Shift+Backquote → ~', () => {
-    const result = keyboardFactory(
-      makeEvent({ code: 'Backquote', shiftKey: true }),
-      makeState({ capsLock: true }),
-    );
-    expect(result.char).toBe('~');
+  it('English mode + Semicolon/Quote/Comma/Period/Slash/Backquote', () => {
+    const enState = makeState({ langMode: 'en' });
+    expect(keyboardFactory(makeEvent({ code: 'Semicolon' }), enState).char).toBe(';');
+    expect(keyboardFactory(makeEvent({ code: 'Quote' }), enState).char).toBe("'");
+    expect(keyboardFactory(makeEvent({ code: 'Quote', shiftKey: true }), enState).char).toBe('"');
+    expect(keyboardFactory(makeEvent({ code: 'Comma' }), enState).char).toBe(',');
+    expect(keyboardFactory(makeEvent({ code: 'Comma', shiftKey: true }), enState).char).toBe('<');
+    expect(keyboardFactory(makeEvent({ code: 'Period', shiftKey: true }), enState).char).toBe('>');
+    expect(keyboardFactory(makeEvent({ code: 'Slash', shiftKey: true }), enState).char).toBe('?');
+    expect(keyboardFactory(makeEvent({ code: 'Backquote' }), enState).char).toBe('`');
+    expect(keyboardFactory(makeEvent({ code: 'Backquote', shiftKey: true }), enState).char).toBe('~');
   });
 });

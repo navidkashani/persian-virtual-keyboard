@@ -3,22 +3,22 @@
 [![npm version](https://img.shields.io/npm/v/persian-virtual-keyboard)](https://www.npmjs.com/package/persian-virtual-keyboard)
 [![license](https://img.shields.io/npm/l/persian-virtual-keyboard)](./LICENSE)
 
-A zero-dependency vanilla Web Component for typing Persian (Farsi) text in the browser. Uses the **ISIRI 9147** standard keyboard layout.
+A zero-dependency vanilla Web Component for typing Persian (Farsi) text in the browser. Implements the official **ISIRI 9147** standard keyboard layout, with full **TypeScript** definitions and an optional **React** wrapper.
 
 ## Features
 
-- **Zero dependencies** — vanilla `HTMLElement` + Shadow DOM
-- **ISIRI 9147** standard Persian keyboard layout
-- **ZWNJ support** — `Shift+Space` inserts Zero-Width Non-Joiner
-- **CapsLock Latin toggle** — switches between Persian and Latin input
-- **Physical keyboard interception** — type Persian using QWERTY keyboard
-- **Dark mode** — automatic via `prefers-color-scheme`
-- **Undo/Redo** — word-level grouping, 50-entry history
-- **Character normalization** — Arabic Yeh/Kaf → Persian on paste
-- **Responsive** — auto mobile layout at < 600px
-- **Custom events** — `persian-input`, `persian-change`, `persian-submit`
-- **CSS custom properties** — fully themeable
-- **Multi-instance safe** — multiple keyboards on one page
+- **Zero runtime dependencies** — vanilla `HTMLElement` + Shadow DOM + SSR-safe
+- **Official ISIRI 9147** standard Persian keyboard layout (single-source-of-truth shifted hints)
+- **Built-in textarea OR keyboard-only mode** — attach to any existing `<input>` / `<textarea>` via `target` or `.targetElement`
+- **Form-Associated Custom Element** — works natively inside `<form>` (`name`, `value`, `required`, `FormData`, reset & validation)
+- **FA / EN language toggle** — lowercase English by default, `Shift` for uppercase; toggle via `EN`/`فا` key, `CapsLock`, or `Alt+Shift`
+- **ZWNJ (نیم‌فاصله) support** — dedicated key on desktop & mobile, plus `Shift+Space` and `Shift+B`
+- **Physical keyboard interception** — type Persian using any QWERTY keyboard with live Shift preview & key-press highlight
+- **Responsive mobile layout (< 600px)** — all 32 Persian letters, sticky `۱۲۳` numbers/symbols layer, mobile English QWERTY, scroll-safe touch taps, hold-to-repeat Backspace
+- **Safe paste & normalization** — preserves URLs/emails/Latin text by default, normalizes Arabic `ي`/`ك` and Arabic-Indic digits (`٠–٩` → `۰–۹`), plus opt-in `convert-latin-paste`
+- **Undo / Redo** — word-level grouping (50-entry stack), `Ctrl/⌘+Z`, `Ctrl/⌘+Shift+Z`, and Windows `Ctrl+Y`
+- **Theming & dark mode** — `theme="auto" | "light" | "dark"`, CSS custom properties, and `::part()` selectors
+- **TypeScript + React** — bundled `.d.ts` declarations and controlled/uncontrolled React wrapper
 
 ## Installation
 
@@ -32,38 +32,62 @@ npm install persian-virtual-keyboard
 <script type="module" src="https://cdn.jsdelivr.net/npm/persian-virtual-keyboard/dist/persian-keyboard.js"></script>
 ```
 
-## Development
-
-```bash
-npm install          # Install dependencies
-npm run dev          # Dev server at localhost:5173
-npm test             # Run tests
-npm run build        # Production build
-```
-
 ## Usage
 
-### ES Module
+### Standalone Editor (HTML / ES Module)
 
 ```javascript
 import 'persian-virtual-keyboard';
 ```
 
 ```html
-<persian-keyboard></persian-keyboard>
+<persian-keyboard
+  show-english-value
+  show-shifted-value
+  placeholder="اینجا بنویسید..."
+></persian-keyboard>
 ```
 
-### React
+### Keyboard-Only Mode (Attach to Existing `<input>` / `<textarea>`)
+
+```html
+<input id="search" type="search" placeholder="جستجو..." />
+<persian-keyboard target="#search" show-english-value></persian-keyboard>
+```
+
+Or switch targets dynamically via JavaScript:
 
 ```javascript
+const kb = document.querySelector('persian-keyboard');
+kb.targetElement = document.querySelector('#other-input');
+```
+
+### Native `<form>` Integration
+
+```html
+<form id="profile-form">
+  <persian-keyboard name="bio" required placeholder="بیوگرافی..."></persian-keyboard>
+  <button type="submit">Submit</button>
+</form>
+```
+
+### React (Controlled or Uncontrolled)
+
+```tsx
+import { useState } from 'react';
 import { PersianKeyboard } from 'persian-virtual-keyboard/react';
 
 function App() {
+  const [text, setText] = useState('');
+
   return (
     <PersianKeyboard
+      value={text}
+      onValueChange={setText}
       showEnglishValue
       showShiftedValue
-      onPersianChange={(e) => console.log(e.detail.value)}
+      theme="auto"
+      placeholder="اینجا بنویسید..."
     />
   );
 }
@@ -71,23 +95,44 @@ function App() {
 
 ## Attributes
 
-| Attribute             | Type    | Default | Description                        |
-| --------------------- | ------- | ------- | ---------------------------------- |
-| `show-english-value`  | string  | —       | Show QWERTY position labels        |
-| `show-shifted-value`  | string  | —       | Show shifted character labels      |
-| `disabled`            | boolean | —       | Disable all interaction            |
-| `readonly`            | boolean | —       | Text visible but not editable      |
+| Attribute             | Type                        | Default | Description                                                     |
+| --------------------- | --------------------------- | ------- | --------------------------------------------------------------- |
+| `value`               | `string`                    | `""`    | Initial or updated text value                                   |
+| `placeholder`         | `string`                    | `""`    | Placeholder for built-in textarea                               |
+| `rows`                | `number`                    | `5`     | Visible rows for built-in textarea                              |
+| `maxlength`           | `number`                    | —       | Maximum character length                                        |
+| `name`                | `string`                    | —       | Form field name for `<form>` submission                         |
+| `required`            | `boolean`                   | `false` | Marks field as required for constraint validation               |
+| `disabled`            | `boolean`                   | `false` | Disables all interaction                                        |
+| `readonly`            | `boolean`                   | `false` | Text visible & selectable, not editable                         |
+| `show-english-value`  | `boolean`                   | `false` | Show QWERTY key labels on desktop keys                          |
+| `show-shifted-value`  | `boolean`                   | `false` | Show shifted character labels on desktop keys                   |
+| `theme`               | `'auto' \| 'light' \| 'dark'` | `'auto'` | Explicit theme override (`auto` follows `prefers-color-scheme`) |
+| `lang-mode`           | `'fa' \| 'en'`              | `'fa'`  | Active input language                                           |
+| `target`              | `string`                    | —       | CSS selector of an external `<input>` / `<textarea>` to control |
+| `no-textarea`         | `boolean`                   | `false` | Hide built-in textarea (keyboard-only)                          |
+| `convert-latin-paste` | `boolean`                   | `false` | Opt-in: convert Latin-only pasted text (`sghl` → `سلام`)        |
+| `normalize-digits`    | `boolean`                   | `false` | Opt-in: convert ASCII digits `0–9` to Persian `۰–۹` on paste    |
+| `ui-lang`             | `'fa' \| 'en'`              | `'fa'`  | Language of the shortcuts help dialog                           |
 
 ## JavaScript API
 
 ```javascript
 const kb = document.querySelector('persian-keyboard');
 
-kb.getTextAreaValue();  // Returns current text
-kb.setValue('سلام');     // Set text programmatically
-kb.resetValue();        // Clear all text
-kb.focus();             // Focus the textarea
-kb.blur();              // Remove focus
+kb.value;               // Get current text (standard property)
+kb.value = 'سلام';      // Set text programmatically
+kb.langMode = 'en';     // Switch between 'fa' and 'en'
+kb.theme = 'dark';      // Switch between 'auto', 'light', 'dark'
+kb.targetElement = el;  // Attach to external <input> / <textarea> (or null)
+kb.checkValidity();     // Form constraint validation
+kb.resetValue();        // Clear all text & reset undo history
+kb.focus();             // Focus active input
+kb.blur();              // Blur active input
+
+// Backwards-compatible v0.x aliases:
+kb.getTextAreaValue();
+kb.setValue('سلام');
 ```
 
 ## Events
@@ -103,13 +148,17 @@ kb.addEventListener('persian-change', (e) => {
 });
 
 kb.addEventListener('persian-submit', (e) => {
-  console.log(e.detail.value);          // Text when Enter pressed
+  console.log(e.detail.value);          // Text when Enter is pressed
+});
+
+kb.addEventListener('persian-mode-change', (e) => {
+  console.log(e.detail.langMode);       // 'fa' | 'en'
 });
 ```
 
-## Theming
+## Theming & `::part()` Styling
 
-All visual aspects are customizable via CSS custom properties:
+Customize via CSS custom properties:
 
 ```css
 persian-keyboard {
@@ -117,8 +166,8 @@ persian-keyboard {
   --button-active-background-color: #d4d4db;
   --button-hover-background-color: #e4e4e9;
   --button-color: #1a1a2e;
-  --button-shifted-color: #c2185b;
-  --button-eng-color: #5c6bc0;
+  --button-shifted-color: #ad1457;
+  --button-eng-color: #3949ab;
   --font-size: 18px;
   --row-height: 50px;
   --max-keyboard-width: 800px;
@@ -129,17 +178,34 @@ persian-keyboard {
 }
 ```
 
-Dark mode activates automatically based on `prefers-color-scheme`.
+Or style internal Shadow DOM parts directly:
+
+```css
+persian-keyboard::part(textarea) { border-radius: 12px; }
+persian-keyboard::part(key) { font-weight: 500; }
+persian-keyboard::part(key-active) { outline: 2px solid #4a6cf7; }
+```
+
+Available parts: `container`, `textarea`, `keyboard`, `row`, `key`, `key-modifier`, `key-active`.
 
 ## Keyboard Shortcuts
 
-| Shortcut              | Action                    |
-| --------------------- | ------------------------- |
-| `Shift+Space`         | Insert ZWNJ              |
-| `CapsLock`            | Toggle Latin/Persian mode |
-| `Ctrl/⌘+Z`           | Undo                      |
-| `Ctrl/⌘+Shift+Z`     | Redo                      |
-| `Ctrl/⌘+A/C/V/X`     | Select all / Copy / Paste / Cut |
+| Shortcut                       | Action                                   |
+| ------------------------------ | ---------------------------------------- |
+| `Shift+Space` / `Shift+B`      | Insert Half-Space (ZWNJ)                 |
+| `CapsLock` / `Alt+Shift`       | Toggle Persian / English mode            |
+| `Ctrl/⌘+Z`                     | Undo                                     |
+| `Ctrl/⌘+Shift+Z` / `Ctrl+Y`    | Redo                                     |
+| `Ctrl/⌘+A / C / V / X`         | Select all / Copy / Paste / Cut          |
+
+## Development
+
+```bash
+npm install          # Install devDependencies
+npm run dev          # Dev server at localhost:5173
+npm run check        # Lint + TypeScript check + Tests + Build
+npm run build:demo   # Build GitHub Pages demo
+```
 
 ## Browser Support
 

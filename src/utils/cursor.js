@@ -17,18 +17,29 @@ export function safeCursorBack(text, position) {
 
 /**
  * Insert text at cursor position, replacing any selection.
+ * Optionally enforces a maxLength constraint (when >= 0).
  * Shared by letter, number, punctuation, tab, enter, space, paste factories.
  * @param {{ textValue: string, selectionStart: number, selectionEnd: number }} state
  * @param {string} text - The text to insert
+ * @param {number} [maxLength] - Optional maximum length (>= 0)
  * @returns {{ textValue: string, selectionStart: number, selectionEnd: number, selectedText: string }}
  */
-export function insertAtCursor(state, text) {
+export function insertAtCursor(state, text, maxLength) {
   const { textValue, selectionStart, selectionEnd } = state;
   const before = textValue.slice(0, selectionStart);
   const after = textValue.slice(selectionEnd);
-  const newCursor = selectionStart + text.length;
+
+  let toInsert = text;
+  if (typeof maxLength === 'number' && maxLength >= 0) {
+    const available = Math.max(0, maxLength - (before.length + after.length));
+    if (toInsert.length > available) {
+      toInsert = toInsert.slice(0, available);
+    }
+  }
+
+  const newCursor = selectionStart + toInsert.length;
   return {
-    textValue: before + text + after,
+    textValue: before + toInsert + after,
     selectionStart: newCursor,
     selectionEnd: newCursor,
     selectedText: '',

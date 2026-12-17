@@ -1,10 +1,10 @@
 /**
  * @typedef {Object} KeyButton
- * @property {string} fa - Persian character to insert
- * @property {string} en - QWERTY key that maps to this position
- * @property {string} label - Display label on the key
- * @property {string} title - Accessibility tooltip
- * @property {string} [shifted] - Shifted character
+ * @property {string} fa - Character or modifier action identifier
+ * @property {string} en - QWERTY key identifier that maps to this position
+ * @property {string} label - Primary display label on the key
+ * @property {string} title - Accessibility label / tooltip
+ * @property {string} [shifted] - Shifted preview label (auto-populated from shifted row)
  * @property {'letter'|'number'|'punctuation'|'modifier'} type
  * @property {string} [modifierClass] - Optional CSS classes
  */
@@ -16,12 +16,22 @@
  */
 
 /**
+ * @typedef {'fa' | 'en'} LangMode
+ */
+
+/**
+ * @typedef {'letters' | 'shift' | 'symbols'} MobileLayer
+ */
+
+/**
  * @typedef {Object} KeyboardState
- * @property {string} textValue - Current text in textarea
+ * @property {string} textValue - Current text value
  * @property {number} selectionStart - Selection start position
  * @property {number} selectionEnd - Selection end position
- * @property {boolean} capsLock - CapsLock state (Latin mode toggle)
- * @property {boolean} shift - Shift key state
+ * @property {LangMode} langMode - Active language mode ('fa' or 'en')
+ * @property {boolean} capsLock - Legacy alias synced with langMode === 'en'
+ * @property {boolean} shift - Virtual shift key state
+ * @property {MobileLayer} mobileLayer - Active mobile keyboard layer
  * @property {Array<{text: string, cursor: number}>} history - Undo/redo stack
  * @property {number} historyIndex - Position in undo/redo stack
  * @property {number} lastInputTime - Timestamp of last character input

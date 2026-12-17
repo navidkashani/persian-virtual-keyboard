@@ -1,4 +1,5 @@
 import { getKeyFromCode, getLatinFromCode } from '../constants/layout.js';
+import { ZWNJ } from '../constants/data.js';
 import { letterFactory } from './letter.js';
 import { numberFactory } from './number.js';
 import { punctuationFactory } from './punctuation.js';
@@ -8,12 +9,13 @@ import { enterFactory } from './enter.js';
 import { undo, redo } from './history.js';
 
 /**
- * Handle physical keyboard event. Maps event.code to Persian character.
+ * Handle physical keyboard event. Maps event.code to Persian or English character.
  * Returns null if the event should not be intercepted (let browser handle it).
  * @param {KeyboardEvent} e
  * @param {import('../constants/types.js').KeyboardState} state
+ * @param {{ singleLine?: boolean }} [options]
  */
-export function keyboardFactory(e, state) {
+export function keyboardFactory(e, state, options = {}) {
   if (e.isComposing) return null;
   if (e.altKey) return null;
 
@@ -31,6 +33,12 @@ export function keyboardFactory(e, state) {
           return { stateUpdate: redo(state), sealGroup: true };
         }
         return { stateUpdate: undo(state), sealGroup: true };
+      case 'KeyY':
+        // Windows standard Redo (Ctrl+Y)
+        if (e.ctrlKey && !e.shiftKey && !e.metaKey) {
+          return { stateUpdate: redo(state), sealGroup: true };
+        }
+        return null;
       default:
         return null;
     }
@@ -47,8 +55,10 @@ export function keyboardFactory(e, state) {
   if (e.code === 'MetaLeft' || e.code === 'MetaRight') return null;
   if (e.code === 'AltLeft' || e.code === 'AltRight') return null;
 
-  // CapsLock Latin mode
-  if (state.capsLock) {
+  const isEnglish = state.langMode === 'en' || state.capsLock === true;
+
+  // English mode: lowercase by default, Shift produces uppercase / shifted symbols
+  if (isEnglish) {
     const latin = getLatinFromCode(e.code, e.shiftKey);
     if (latin) {
       return { stateUpdate: letterFactory(state, latin), sealGroup: false, char: latin };
@@ -56,7 +66,10 @@ export function keyboardFactory(e, state) {
   }
 
   if (e.code === 'Space') {
-    return { stateUpdate: spaceFactory(state, e.shiftKey), sealGroup: e.shiftKey, char: e.shiftKey ? 'ZWNJ' : ' ' };
+    if (e.shiftKey && !isEnglish) {
+      return { stateUpdate: spaceFactory(state, true), sealGroup: true, char: ZWNJ };
+    }
+    return { stateUpdate: spaceFactory(state, false), sealGroup: false, char: ' ' };
   }
 
   if (e.code === 'Backspace') {
@@ -64,7 +77,10 @@ export function keyboardFactory(e, state) {
   }
 
   if (e.code === 'Enter') {
-    return { stateUpdate: enterFactory(state), sealGroup: true, char: '\n' };
+    if (options.singleLine) {
+      return { stateUpdate: {}, sealGroup: true, submit: true };
+    }
+    return { stateUpdate: enterFactory(state), sealGroup: true, char: '\n', submit: true };
   }
 
   if (e.code === 'Delete') {

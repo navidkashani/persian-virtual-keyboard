@@ -5,15 +5,17 @@ import { spaceFactory } from './space.js';
 import { tabFactory } from './tab.js';
 import { enterFactory } from './enter.js';
 import { punctuationFactory } from './punctuation.js';
+import { ZWNJ } from '../constants/data.js';
 
 /**
  * TaskMaster router: dispatches virtual key press to the appropriate factory.
  * @param {import('../constants/types.js').KeyButton} key - The key that was pressed
  * @param {import('../constants/types.js').KeyboardState} state - Current state
  * @param {boolean} shiftHeld - Whether shift is currently active
- * @returns {{ stateUpdate: Partial<import('../constants/types.js').KeyboardState>, sealGroup: boolean, char?: string } | null}
+ * @param {{ singleLine?: boolean }} [options]
+ * @returns {{ stateUpdate: Partial<import('../constants/types.js').KeyboardState>, sealGroup: boolean, char?: string, submit?: boolean } | null}
  */
-export function taskMaster(key, state, shiftHeld) {
+export function taskMaster(key, state, shiftHeld, options = {}) {
   const char = key.fa;
 
   switch (key.type) {
@@ -27,23 +29,33 @@ export function taskMaster(key, state, shiftHeld) {
       return { stateUpdate: punctuationFactory(state, char), sealGroup: true, char };
 
     case 'modifier':
-      return handleModifier(key, state, shiftHeld);
+      return handleModifier(key, state, shiftHeld, options);
 
     default:
       return null;
   }
 }
 
-function handleModifier(key, state, shiftHeld) {
+function handleModifier(key, state, shiftHeld, options) {
+  const isEnglish = state.langMode === 'en' || state.capsLock === true;
+
   switch (key.fa) {
     case 'Backspace':
       return { stateUpdate: backspaceFactory(state), sealGroup: true };
     case 'Tab':
       return { stateUpdate: tabFactory(state), sealGroup: true, char: '\t' };
     case 'Enter':
-      return { stateUpdate: enterFactory(state), sealGroup: true, char: '\n' };
+      if (options.singleLine) {
+        return { stateUpdate: {}, sealGroup: true, submit: true };
+      }
+      return { stateUpdate: enterFactory(state), sealGroup: true, char: '\n', submit: true };
+    case 'ZWNJ':
+      return { stateUpdate: spaceFactory(state, true), sealGroup: true, char: ZWNJ };
     case ' ':
-      return { stateUpdate: spaceFactory(state, shiftHeld), sealGroup: shiftHeld, char: shiftHeld ? 'ZWNJ' : ' ' };
+      if (shiftHeld && !isEnglish) {
+        return { stateUpdate: spaceFactory(state, true), sealGroup: true, char: ZWNJ };
+      }
+      return { stateUpdate: spaceFactory(state, false), sealGroup: false, char: ' ' };
     default:
       return null;
   }

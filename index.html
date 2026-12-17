@@ -52,6 +52,35 @@
     .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
     .control-group { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
     .control-group label { white-space: nowrap; }
+    .control-group select {
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--demo-border);
+      background: var(--demo-bg);
+      color: var(--demo-text);
+      font-size: 0.82rem;
+    }
+    .kb-stage { transition: max-width 0.2s ease; margin: 0 auto; }
+    .kb-stage.mobile-preview { max-width: 390px; }
+    .ext-input-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.8rem; }
+    .ext-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 12px;
+      border: 1px solid var(--demo-border);
+      border-radius: 6px;
+      background: var(--demo-bg);
+      color: var(--demo-text);
+      font-family: var(--demo-font);
+      font-size: 0.95rem;
+      direction: rtl;
+      text-align: right;
+    }
+    .ext-input:focus {
+      outline: none;
+      border-color: var(--demo-accent);
+      box-shadow: 0 0 0 2px rgba(74, 108, 247, 0.25);
+    }
     .output-box {
       direction: rtl;
       text-align: right;
@@ -70,7 +99,7 @@
       background: var(--demo-bg);
       border: 1px solid var(--demo-border);
       border-radius: 6px;
-      padding: 10px;
+      padding: 10px 64px 10px 12px;
       font-family: "SF Mono", "Fira Code", monospace;
       font-size: 0.8rem;
       overflow-x: auto;
@@ -79,7 +108,7 @@
     .copy-btn {
       position: absolute;
       top: 6px;
-      left: 6px;
+      right: 6px;
       padding: 2px 8px;
       border: 1px solid var(--demo-border);
       border-radius: 4px;
@@ -127,6 +156,7 @@
     .event-log .log-name-input { color: var(--demo-accent); }
     .event-log .log-name-change { color: #43a047; }
     .event-log .log-name-submit { color: #ef6c00; }
+    .event-log .log-name-mode { color: #8e24aa; }
 
     /* API Playground */
     .api-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -195,7 +225,6 @@
     }
     .ref-table .char-cell { font-size: 1.1rem; }
 
-    /* Clear / small button */
     .btn-sm {
       padding: 3px 10px;
       border: 1px solid var(--demo-border);
@@ -217,20 +246,43 @@
 <body>
   <h1>Persian Virtual Keyboard</h1>
   <p class="subtitle">
-    <span class="badge">v0.2.1</span>
+    <span class="badge" id="versionBadge">v0.2.1</span>
     Zero-dependency vanilla Web Component — ISIRI 9147 standard layout
   </p>
 
-  <!-- 1. Keyboard -->
+  <!-- 1. Standalone Keyboard -->
   <div class="card">
-    <persian-keyboard
-      id="kb"
-      show-english-value="true"
-      show-shifted-value="true"
-    ></persian-keyboard>
+    <div class="flex-between" style="margin-bottom:0.6rem">
+      <h2 style="margin-bottom:0">Standalone Editor</h2>
+      <div class="control-group">
+        <input type="checkbox" id="chkMobilePreview" />
+        <label for="chkMobilePreview">Preview mobile (390px)</label>
+      </div>
+    </div>
+    <div class="kb-stage" id="kbStage">
+      <persian-keyboard
+        id="kb"
+        show-english-value
+        show-shifted-value
+        placeholder="اینجا به فارسی تایپ کنید..."
+      ></persian-keyboard>
+    </div>
   </div>
 
-  <!-- 2. Live Output + Event Logger -->
+  <!-- 2. External Target / Keyboard-Only Mode -->
+  <div class="card">
+    <h2>External Input Mode (Keyboard-Only)</h2>
+    <p style="font-size:0.85rem; color:var(--demo-muted); margin-bottom:0.8rem">
+      Focus either input below to attach a single keyboard-only <code>&lt;persian-keyboard target="..."&gt;</code> to existing form fields.
+    </p>
+    <div class="ext-input-row">
+      <input id="extSearch" class="ext-input" type="search" placeholder="جستجو (تک‌خطی)..." />
+      <input id="extName" class="ext-input" type="text" placeholder="نام و نام خانوادگی..." />
+    </div>
+    <persian-keyboard id="extKb" target="#extSearch" show-english-value></persian-keyboard>
+  </div>
+
+  <!-- 3. Live Output + Event Logger -->
   <div class="card">
     <h2>Live Output</h2>
     <div class="output-box" id="output">Typed text will appear here...</div>
@@ -244,20 +296,21 @@
     <div class="event-log" id="eventLog" style="margin-top:0.5rem"></div>
   </div>
 
-  <!-- 3. JS API Playground -->
+  <!-- 4. JS API Playground -->
   <div class="card">
     <h2>API Playground</h2>
     <div class="api-buttons">
-      <button class="api-btn" id="apiSetValue">setValue('سلام دنیا')</button>
+      <button class="api-btn" id="apiSetValue">kb.value = 'سلام دنیا'</button>
       <button class="api-btn" id="apiResetValue">resetValue()</button>
+      <button class="api-btn" id="apiToggleLang">Toggle FA/EN</button>
       <button class="api-btn" id="apiFocus">focus()</button>
       <button class="api-btn" id="apiBlur">blur()</button>
-      <button class="api-btn" id="apiGetValue">getTextAreaValue()</button>
+      <button class="api-btn" id="apiGetValue">kb.value</button>
     </div>
     <div class="api-result" id="apiResult">API result will appear here...</div>
   </div>
 
-  <!-- 4. Settings — attributes + colors + sizing sliders -->
+  <!-- 5. Settings — attributes + theme + colors + sizing -->
   <div class="card">
     <h2>Settings</h2>
     <div class="controls">
@@ -277,6 +330,29 @@
         <input type="checkbox" id="chkReadonly" />
         <label for="chkReadonly">readonly</label>
       </div>
+      <div class="control-group">
+        <input type="checkbox" id="chkConvertPaste" />
+        <label for="chkConvertPaste">convert-latin-paste</label>
+      </div>
+      <div class="control-group">
+        <input type="checkbox" id="chkNormDigits" />
+        <label for="chkNormDigits">normalize-digits</label>
+      </div>
+      <div class="control-group">
+        <label for="selTheme">theme</label>
+        <select id="selTheme">
+          <option value="auto">auto</option>
+          <option value="light">light</option>
+          <option value="dark">dark</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="selUiLang">ui-lang</label>
+        <select id="selUiLang">
+          <option value="fa">fa</option>
+          <option value="en">en</option>
+        </select>
+      </div>
     </div>
 
     <hr class="divider">
@@ -292,11 +368,11 @@
       </div>
       <div class="control-group">
         <label for="clrShifted">Shifted</label>
-        <input type="color" id="clrShifted" value="#c2185b" />
+        <input type="color" id="clrShifted" value="#ad1457" />
       </div>
       <div class="control-group">
         <label for="clrEnglish">English</label>
-        <input type="color" id="clrEnglish" value="#5c6bc0" />
+        <input type="color" id="clrEnglish" value="#3949ab" />
       </div>
       <div class="control-group">
         <label for="clrTextareaBg">Textarea BG</label>
@@ -330,58 +406,6 @@
     </div>
   </div>
 
-  <!-- 5. Key Mapping Table -->
-  <div class="card">
-    <h2>Key Mapping (ISIRI 9147)</h2>
-    <div style="overflow-x:auto;">
-      <table class="ref-table">
-        <thead>
-          <tr>
-            <th>English Key</th>
-            <th>Persian Character</th>
-            <th>Name</th>
-          </tr>
-        </thead>
-        <tbody>
-          <!-- Row 2 -->
-          <tr><td class="key-cell">q</td><td class="char-cell">ض</td><td>ضاد</td></tr>
-          <tr><td class="key-cell">w</td><td class="char-cell">ص</td><td>صاد</td></tr>
-          <tr><td class="key-cell">e</td><td class="char-cell">ث</td><td>ثاء</td></tr>
-          <tr><td class="key-cell">r</td><td class="char-cell">ق</td><td>قاف</td></tr>
-          <tr><td class="key-cell">t</td><td class="char-cell">ف</td><td>فاء</td></tr>
-          <tr><td class="key-cell">y</td><td class="char-cell">غ</td><td>غین</td></tr>
-          <tr><td class="key-cell">u</td><td class="char-cell">ع</td><td>عین</td></tr>
-          <tr><td class="key-cell">i</td><td class="char-cell">ه</td><td>هاء</td></tr>
-          <tr><td class="key-cell">o</td><td class="char-cell">خ</td><td>خاء</td></tr>
-          <tr><td class="key-cell">p</td><td class="char-cell">ح</td><td>حاء</td></tr>
-          <tr><td class="key-cell">[</td><td class="char-cell">ج</td><td>جیم</td></tr>
-          <tr><td class="key-cell">]</td><td class="char-cell">چ</td><td>چه</td></tr>
-          <!-- Row 3 -->
-          <tr><td class="key-cell">a</td><td class="char-cell">ش</td><td>شین</td></tr>
-          <tr><td class="key-cell">s</td><td class="char-cell">س</td><td>سین</td></tr>
-          <tr><td class="key-cell">d</td><td class="char-cell">ی</td><td>یاء</td></tr>
-          <tr><td class="key-cell">f</td><td class="char-cell">ب</td><td>باء</td></tr>
-          <tr><td class="key-cell">g</td><td class="char-cell">ل</td><td>لام</td></tr>
-          <tr><td class="key-cell">h</td><td class="char-cell">ا</td><td>الف</td></tr>
-          <tr><td class="key-cell">j</td><td class="char-cell">ت</td><td>تاء</td></tr>
-          <tr><td class="key-cell">k</td><td class="char-cell">ن</td><td>نون</td></tr>
-          <tr><td class="key-cell">l</td><td class="char-cell">م</td><td>میم</td></tr>
-          <tr><td class="key-cell">;</td><td class="char-cell">ک</td><td>کاف</td></tr>
-          <tr><td class="key-cell">'</td><td class="char-cell">گ</td><td>گاف</td></tr>
-          <!-- Row 4 -->
-          <tr><td class="key-cell">z</td><td class="char-cell">ظ</td><td>ظاء</td></tr>
-          <tr><td class="key-cell">x</td><td class="char-cell">ط</td><td>طاء</td></tr>
-          <tr><td class="key-cell">c</td><td class="char-cell">ز</td><td>زاء</td></tr>
-          <tr><td class="key-cell">v</td><td class="char-cell">ر</td><td>راء</td></tr>
-          <tr><td class="key-cell">b</td><td class="char-cell">ذ</td><td>ذال</td></tr>
-          <tr><td class="key-cell">n</td><td class="char-cell">د</td><td>دال</td></tr>
-          <tr><td class="key-cell">m</td><td class="char-cell">پ</td><td>په</td></tr>
-          <tr><td class="key-cell">,</td><td class="char-cell">و</td><td>واو</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
   <!-- 6. Keyboard Shortcuts -->
   <div class="card">
     <h2>Keyboard Shortcuts</h2>
@@ -395,13 +419,10 @@
         </thead>
         <tbody>
           <tr><td class="key-cell">Shift + Space</td><td>Insert Half-Space (ZWNJ)</td></tr>
-          <tr><td class="key-cell">CapsLock</td><td>Toggle Persian / Latin Mode</td></tr>
+          <tr><td class="key-cell">CapsLock / Alt+Shift</td><td>Toggle Persian / English Mode (lowercase default)</td></tr>
           <tr><td class="key-cell">Ctrl/&#8984; + Z</td><td>Undo</td></tr>
-          <tr><td class="key-cell">Ctrl/&#8984; + Shift + Z</td><td>Redo</td></tr>
-          <tr><td class="key-cell">Ctrl/&#8984; + A</td><td>Select All</td></tr>
-          <tr><td class="key-cell">Ctrl/&#8984; + C</td><td>Copy</td></tr>
-          <tr><td class="key-cell">Ctrl/&#8984; + V</td><td>Paste</td></tr>
-          <tr><td class="key-cell">Ctrl/&#8984; + X</td><td>Cut</td></tr>
+          <tr><td class="key-cell">Ctrl/&#8984; + Shift + Z / Ctrl + Y</td><td>Redo</td></tr>
+          <tr><td class="key-cell">Ctrl/&#8984; + A / C / V / X</td><td>Select All / Copy / Paste / Cut</td></tr>
         </tbody>
       </table>
     </div>
@@ -416,41 +437,47 @@
       <button class="copy-btn" onclick="copyCode(this)">Copy</button>
       <pre>&lt;script type="module" src="https://cdn.jsdelivr.net/npm/persian-virtual-keyboard/dist/persian-keyboard.js"&gt;&lt;/script&gt;
 
-&lt;persian-keyboard&gt;&lt;/persian-keyboard&gt;</pre>
+&lt;persian-keyboard show-english-value show-shifted-value&gt;&lt;/persian-keyboard&gt;</pre>
     </div>
 
-    <h3>npm</h3>
+    <h3>Attach to Existing Input (Keyboard-Only)</h3>
     <div class="code-block">
       <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-      <pre>npm install persian-virtual-keyboard</pre>
+      <pre>&lt;input id="search" type="search" placeholder="جستجو..." /&gt;
+&lt;persian-keyboard target="#search"&gt;&lt;/persian-keyboard&gt;</pre>
     </div>
 
-    <h3>ES Module</h3>
+    <h3>npm + React (with TypeScript)</h3>
     <div class="code-block">
       <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-      <pre>import 'persian-virtual-keyboard';
-
-// Then use in HTML:
-// &lt;persian-keyboard&gt;&lt;/persian-keyboard&gt;</pre>
-    </div>
-
-    <h3>React</h3>
-    <div class="code-block">
-      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-      <pre>import { PersianKeyboard } from 'persian-virtual-keyboard/react';
+      <pre>import { useState } from 'react';
+import { PersianKeyboard } from 'persian-virtual-keyboard/react';
 
 function App() {
-  return &lt;PersianKeyboard
-    showEnglishValue
-    onPersianChange={(e) =&gt; console.log(e.detail.value)}
-  /&gt;;
+  const [text, setText] = useState('');
+  return (
+    &lt;PersianKeyboard
+      value={text}
+      onValueChange={setText}
+      showEnglishValue
+      showShiftedValue
+    /&gt;
+  );
 }</pre>
     </div>
   </div>
 
-  <script type="module" src="/src/persian-keyboard.js"></script>
+  <script type="module">
+    import '/src/persian-keyboard.js';
+    import pkg from '/package.json';
+    document.getElementById('versionBadge').textContent = 'v' + pkg.version;
+  </script>
   <script>
     const kb = document.getElementById('kb');
+    const kbStage = document.getElementById('kbStage');
+    const extKb = document.getElementById('extKb');
+    const extSearch = document.getElementById('extSearch');
+    const extName = document.getElementById('extName');
     const output = document.getElementById('output');
     const eventLog = document.getElementById('eventLog');
     const apiResult = document.getElementById('apiResult');
@@ -460,6 +487,7 @@ function App() {
       'persian-input': 'log-name-input',
       'persian-change': 'log-name-change',
       'persian-submit': 'log-name-submit',
+      'persian-mode-change': 'log-name-mode',
     };
 
     function logEvent(name, detail) {
@@ -491,17 +519,30 @@ function App() {
       logEvent('persian-change', e.detail);
     });
     kb.addEventListener('persian-submit', (e) => logEvent('persian-submit', e.detail));
+    kb.addEventListener('persian-mode-change', (e) => logEvent('persian-mode-change', e.detail));
     document.getElementById('clearLog').addEventListener('click', () => {
       eventLog.innerHTML = '';
     });
 
+    // Dynamic target switching between the two external inputs
+    extSearch.addEventListener('focus', () => { extKb.targetElement = extSearch; });
+    extName.addEventListener('focus', () => { extKb.targetElement = extName; });
+
+    document.getElementById('chkMobilePreview').addEventListener('change', (e) => {
+      kbStage.classList.toggle('mobile-preview', e.target.checked);
+    });
+
     document.getElementById('apiSetValue').addEventListener('click', () => {
-      kb.setValue('سلام دنیا');
-      apiResult.textContent = "setValue('سلام دنیا') — done";
+      kb.value = 'سلام دنیا';
+      apiResult.textContent = "kb.value = 'سلام دنیا' — done";
     });
     document.getElementById('apiResetValue').addEventListener('click', () => {
       kb.resetValue();
       apiResult.textContent = 'resetValue() — done';
+    });
+    document.getElementById('apiToggleLang').addEventListener('click', () => {
+      kb.langMode = kb.langMode === 'fa' ? 'en' : 'fa';
+      apiResult.textContent = 'kb.langMode → "' + kb.langMode + '"';
     });
     document.getElementById('apiFocus').addEventListener('click', () => {
       kb.focus();
@@ -512,20 +553,28 @@ function App() {
       apiResult.textContent = 'blur() — done';
     });
     document.getElementById('apiGetValue').addEventListener('click', () => {
-      const val = kb.getTextAreaValue();
-      apiResult.textContent = 'getTextAreaValue() → "' + val + '"';
+      apiResult.textContent = 'kb.value → "' + kb.value + '"';
     });
 
-    function bindToggle(checkboxId, attr, onValue) {
+    function bindToggle(checkboxId, attr) {
       document.getElementById(checkboxId).addEventListener('change', (e) => {
-        if (e.target.checked) kb.setAttribute(attr, onValue);
+        if (e.target.checked) kb.setAttribute(attr, '');
         else kb.removeAttribute(attr);
       });
     }
-    bindToggle('chkEnglish', 'show-english-value', 'true');
-    bindToggle('chkShifted', 'show-shifted-value', 'true');
-    bindToggle('chkDisabled', 'disabled', '');
-    bindToggle('chkReadonly', 'readonly', '');
+    bindToggle('chkEnglish', 'show-english-value');
+    bindToggle('chkShifted', 'show-shifted-value');
+    bindToggle('chkDisabled', 'disabled');
+    bindToggle('chkReadonly', 'readonly');
+    bindToggle('chkConvertPaste', 'convert-latin-paste');
+    bindToggle('chkNormDigits', 'normalize-digits');
+
+    document.getElementById('selTheme').addEventListener('change', (e) => {
+      kb.theme = e.target.value;
+    });
+    document.getElementById('selUiLang').addEventListener('change', (e) => {
+      kb.setAttribute('ui-lang', e.target.value);
+    });
 
     function bindColor(inputId, cssProperty) {
       document.getElementById(inputId).addEventListener('input', (e) => {

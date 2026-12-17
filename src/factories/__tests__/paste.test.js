@@ -6,12 +6,23 @@ const baseState = {
   textValue: '',
   selectionStart: 0,
   selectionEnd: 0,
+  langMode: 'fa',
 };
 
 describe('pasteFactory', () => {
   it('normalizes Arabic Yeh/Kaf on paste', () => {
     const result = pasteFactory(baseState, 'يك');
     expect(result.textValue).toBe('یک');
+  });
+
+  it('normalizes Arabic-Indic digits to Persian digits on paste', () => {
+    const result = pasteFactory(baseState, '١٢٣٤٥');
+    expect(result.textValue).toBe('۱۲۳۴۵');
+  });
+
+  it('optionally normalizes ASCII digits when normalizeAsciiDigits is true', () => {
+    const result = pasteFactory(baseState, 'کد 123', { normalizeAsciiDigits: true });
+    expect(result.textValue).toBe('کد ۱۲۳');
   });
 
   it('preserves ZWNJ in pasted text', () => {
@@ -31,9 +42,14 @@ describe('pasteFactory', () => {
     expect(result.textValue).toBe('سلام');
   });
 
-  it('converts Latin text to Persian', () => {
-    const result = pasteFactory(baseState, 'sla');
-    expect(result.textValue.length).toBe(3);
+  it('preserves pasted Latin text (URLs, emails, English words) by default', () => {
+    expect(pasteFactory(baseState, 'https://example.com').textValue).toBe('https://example.com');
+    expect(pasteFactory(baseState, 'React').textValue).toBe('React');
+  });
+
+  it('converts Latin text to Persian when convertLatinPaste option is enabled', () => {
+    const result = pasteFactory(baseState, 'sghl', { convertLatinPaste: true });
+    expect(result.textValue).toBe('سلام');
   });
 
   it('replaces selection', () => {
@@ -42,15 +58,14 @@ describe('pasteFactory', () => {
     expect(result.textValue).toBe('خداحافظ');
   });
 
-  it('keeps Latin text as-is in CapsLock mode', () => {
-    const state = { ...baseState, capsLock: true };
-    const result = pasteFactory(state, 'hello');
+  it('keeps pasted text as-is in English mode even with convertLatinPaste', () => {
+    const state = { ...baseState, langMode: 'en', capsLock: true };
+    const result = pasteFactory(state, 'hello', { convertLatinPaste: true });
     expect(result.textValue).toBe('hello');
   });
 
-  it('keeps pasted Persian text as-is in CapsLock mode', () => {
-    const state = { ...baseState, capsLock: true };
-    const result = pasteFactory(state, 'سلام');
+  it('enforces maxLength when provided', () => {
+    const result = pasteFactory(baseState, 'سلام دنیا', { maxLength: 4 });
     expect(result.textValue).toBe('سلام');
   });
 });
