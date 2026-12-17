@@ -1,7 +1,10 @@
 # Persian Virtual Keyboard
 
 [![npm version](https://img.shields.io/npm/v/persian-virtual-keyboard)](https://www.npmjs.com/package/persian-virtual-keyboard)
+[![CI](https://github.com/navidkashani/persian-virtual-keyboard/actions/workflows/ci.yml/badge.svg)](https://github.com/navidkashani/persian-virtual-keyboard/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/persian-virtual-keyboard)](./LICENSE)
+
+**[Live Interactive Demo →](https://navidkashani.github.io/persian-virtual-keyboard/)**
 
 A zero-dependency vanilla Web Component for typing Persian (Farsi) text in the browser. Implements the official **ISIRI 9147** standard keyboard layout, with full **TypeScript** definitions and an optional **React** wrapper.
 

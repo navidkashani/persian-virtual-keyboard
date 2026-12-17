@@ -246,7 +246,7 @@
 <body>
   <h1>Persian Virtual Keyboard</h1>
   <p class="subtitle">
-    <span class="badge" id="versionBadge">v0.2.1</span>
+    <span class="badge" id="versionBadge">v1.0.0</span>
     Zero-dependency vanilla Web Component — ISIRI 9147 standard layout
   </p>
 
@@ -406,7 +406,45 @@
     </div>
   </div>
 
-  <!-- 6. Keyboard Shortcuts -->
+  <!-- 6. Native Form Integration Demo -->
+  <div class="card">
+    <h2>Native &lt;form&gt; Integration</h2>
+    <p style="font-size:0.85rem; color:var(--demo-muted); margin-bottom:0.8rem">
+      <code>&lt;persian-keyboard&gt;</code> is a Form-Associated Custom Element — it works natively with <code>FormData</code>, <code>required</code>, and <code>reset()</code>.
+    </p>
+    <form id="demoForm">
+      <persian-keyboard name="message" required rows="3" placeholder="پیام خود را بنویسید (الزامی)..."></persian-keyboard>
+      <div class="api-buttons" style="margin-top:0.7rem">
+        <button type="submit" class="api-btn">Submit Form</button>
+        <button type="reset" class="api-btn">Reset Form</button>
+      </div>
+    </form>
+    <div class="api-result" id="formResult">Submit the form to inspect FormData...</div>
+  </div>
+
+  <!-- 7. Key Mapping Table (ISIRI 9147) -->
+  <div class="card">
+    <h2>Key Mapping (ISIRI 9147)</h2>
+    <div style="overflow-x:auto;">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>QWERTY Key</th>
+            <th>Normal</th>
+            <th>Shifted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="key-cell">q / w / e / r / t / y / u / i / o / p / [ / ]</td><td class="char-cell">ض ص ث ق ف غ ع ه خ ح ج چ</td><td class="char-cell">ْ ٌ ٍ ً ُ ِ َ ّ ] [ } {</td></tr>
+          <tr><td class="key-cell">a / s / d / f / g / h / j / k / l / ; / '</td><td class="char-cell">ش س ی ب ل ا ت ن م ک گ</td><td class="char-cell">ؤ ئ ي إ أ آ ة » « : ؛</td></tr>
+          <tr><td class="key-cell">z / x / c / v / b / n / m / , / . / /</td><td class="char-cell">ظ ط ز ر ذ د پ و . /</td><td class="char-cell">ك ٓ ژ ٰ ZWNJ ٔ ء &gt; &lt; ؟</td></tr>
+          <tr><td class="key-cell">` / 1–0 / - / =</td><td class="char-cell">ZWJ ۱–۰ - =</td><td class="char-cell">÷ ! ٬ ٫ ﷼ ٪ × ، * ) ( ـ +</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 8. Keyboard Shortcuts -->
   <div class="card">
     <h2>Keyboard Shortcuts</h2>
     <div style="overflow-x:auto;">
@@ -600,6 +638,18 @@ function App() {
     bindSlider('sliderRowHeight', 'valRowHeight', '--row-height');
     bindSlider('sliderBorderRadius', 'valBorderRadius', '--border-radius');
     bindSlider('sliderRowGap', 'valRowGap', '--keyboard-row-gap');
+
+    // Form Demo
+    const demoForm = document.getElementById('demoForm');
+    const formResult = document.getElementById('formResult');
+    demoForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(demoForm).entries());
+      formResult.textContent = 'FormData → ' + JSON.stringify(data);
+    });
+    demoForm.addEventListener('reset', () => {
+      formResult.textContent = 'Form reset — done';
+    });
 
     function copyCode(btn) {
       const pre = btn.parentElement.querySelector('pre');
